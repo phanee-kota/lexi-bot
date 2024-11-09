@@ -1,0 +1,17 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic-settings>=2.6
+pypdf>=5.0
+sentence-transformers>=3.0
+faiss-cpu>=1.9
+chromadb>=0.5
+langchain-core>=0.3
+langgraph>=0.2
+transformers>=4.46
+torch>=2.4
+datasets>=3.0
+peft>=0.13
+accelerate>=1.0
+google-cloud-aiplatform>=1.71
+pytest>=8.3
+

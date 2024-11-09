@@ -1,0 +1,1 @@
+"""LexiBot application package."""

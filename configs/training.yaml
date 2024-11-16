@@ -1,0 +1,6 @@
+model_name: mistralai/Mistral-7B-Instruct-v0.3
+output_dir: models/lexibot-qlora
+learning_rate: 0.0002
+epochs: 2
+batch_size: 1
+max_length: 1024

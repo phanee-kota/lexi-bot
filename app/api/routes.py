@@ -3,8 +3,8 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.llm.generator import generate
-from app.retrieval.service import ingest_pdf, retrieve
+from app.agents.workflow import workflow
+from app.retrieval.service import ingest_pdf
 
 router = APIRouter()
 
@@ -23,5 +23,5 @@ def ingest(path: str) -> dict:
 
 @router.post("/query")
 def query(request: QueryRequest) -> dict:
-    passages = retrieve(request.query, request.k)
-    return {"answer": generate(request.query, passages), "sources": passages}
+    result = workflow.invoke({"query": request.query})
+    return {"answer": result["answer"], "sources": result["passages"]}

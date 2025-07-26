@@ -1,0 +1,4 @@
+chunk_size: 700
+chunk_overlap: 100
+retrieval_k: 5
+rerank_k: 3

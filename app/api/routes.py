@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.agents.workflow import workflow
+from app.retrieval.citations import citation_labels
 from app.retrieval.service import ingest_pdf
 
 router = APIRouter()
@@ -24,4 +25,4 @@ def ingest(path: str) -> dict:
 @router.post("/query")
 def query(request: QueryRequest) -> dict:
     result = workflow.invoke({"query": request.query})
-    return {"answer": result["answer"], "sources": result["passages"]}
+    return {"answer": result["answer"], "sources": result["passages"], "citations": citation_labels(result["passages"])}

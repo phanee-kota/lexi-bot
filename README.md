@@ -2,11 +2,15 @@
 
 LexiBot is a compact legal AI assistant for Indian legal documents. It evolved from a PDF semantic-search engine into a cited agentic RAG workflow with optional QLoRA fine-tuning utilities.
 
+## Agent Architecture
+
+![LexiBot agent architecture](assets/lexibot-architecture.png)
+
 ## Architecture
 
-`PDF ? chunks ? embeddings ? ChromaDB ? retrieve ? rerank ? generate ? cited response`
+`PDF -> chunks -> embeddings -> ChromaDB -> retrieve -> rerank -> generate -> cited response`
 
-The runtime workflow is intentionally small: a LangGraph state machine runs retrieval, cross-encoder reranking, and answer generation in sequence.
+The LangGraph StateGraph coordinates meta-routing, analysis, planning, local retrieval, optional Tavily web search, ranking, memory, generation, citation handling, validation, and final response assembly.
 
 ## Setup
 

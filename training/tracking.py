@@ -3,7 +3,6 @@ from contextlib import contextmanager
 
 @contextmanager
 def vertex_run(project: str | None, location: str = "us-central1", experiment: str = "lexibot"):
-    """Track a run in Vertex AI when a project is configured; otherwise run locally."""
     if not project:
         yield None
         return

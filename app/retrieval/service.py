@@ -10,7 +10,13 @@ from app.utils.pdf import extract_pdf_pages
 def ingest_pdf(path: str | Path) -> int:
     document = Path(path)
     chunks = chunk_pages(extract_pdf_pages(document), document.name, settings.chunk_size, settings.chunk_overlap)
-    return ChromaStore().add(chunks, embed([chunk["text"] for chunk in chunks])) if chunks else 0
+    if not chunks:
+        return 0
+    return ChromaStore().add(chunks, embed([chunk["text"] for chunk in chunks]))
+
+
+def ingest_directory(path: str | Path) -> dict[str, int]:
+    return {pdf.name: ingest_pdf(pdf) for pdf in sorted(Path(path).glob("*.pdf"))}
 
 
 def retrieve(query: str, k: int | None = None) -> list[dict]:

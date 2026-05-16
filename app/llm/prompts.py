@@ -1,10 +1,9 @@
-SYSTEM_PROMPT = """You are LexiBot, a legal research assistant for Indian law.
-Answer only from the supplied context. If it is insufficient, say so clearly.
-Use concise, neutral language and cite sources as [source, p. page]."""
+SYSTEM_PROMPT = """You are LexiBot, an Indian legal research assistant.
+Answer only from the context. If the context is insufficient, say so. Do not invent statutes, cases, or citations. Use concise, neutral language."""
 
 
 def build_prompt(query: str, passages: list[dict]) -> str:
     context = "\n\n".join(
-        f"[{item['source']}, p. {item['page']}]\n{item['text']}" for item in passages
-    )
-    return f"{SYSTEM_PROMPT}\n\nContext:\n{context}\n\nQuestion: {query}\nAnswer:"
+        f"Source: {item['source']} | page {item['page']}\n{item['text']}" for item in passages
+    ) or "No legal context was retrieved."
+    return f"{SYSTEM_PROMPT}\n\nContext:\n{context}\n\nQuestion: {query}\n\nAnswer:"

@@ -1,39 +1,83 @@
 # LexiBot
 
-LexiBot is a compact legal AI assistant for Indian legal documents. It evolved from a PDF semantic-search engine into a cited agentic RAG workflow with optional QLoRA fine-tuning utilities.
+LexiBot is an agentic legal research assistant for a small, curated Constitution of India corpus. It is designed as a focused portfolio project: retrieval evidence is ranked before a local open-source model answers, citations are attached, and a validator warns when the evidence is insufficient. It is not legal advice.
 
-## Agent Architecture
+## Agent architecture
 
 ![LexiBot agent architecture](assets/lexibot-architecture.png)
 
-## Architecture
-
-`PDF -> chunks -> embeddings -> ChromaDB -> retrieve -> rerank -> generate -> cited response`
-
-The LangGraph StateGraph coordinates meta-routing, analysis, planning, local retrieval, optional Tavily web search, ranking, memory, generation, citation handling, validation, and final response assembly.
-
-## Setup
-
-```bash
-pip install -r requirements.txt
-python scripts/ingest.py data/raw/example.pdf
-uvicorn main:app --reload
+```mermaid
+flowchart TD
+    Q[User query] --> M[Meta agent]
+    M --> A[Query analysis agent]
+    M --> P[Planner agent]
+    M --> R[Retriever agent]
+    M --> W[Web search agent]
+    M --> MM[Memory agent]
+    R --> C[(ChromaDB)]
+    W --> T[Tavily]
+    A & P & R & W & MM --> Rank[Ranking agent]
+    Rank --> G[Generator agent]
+    G --> Cite[Citation agent]
+    Cite --> V[Validator agent]
+    V --> F[Final legal response]
 ```
 
-Open `http://127.0.0.1:8000/docs` to use the API. `POST /query` returns an answer, ranked source passages, and compact citations.
+The executable LangGraph graph is in `app/agents/workflow.py`. Local ChromaDB retrieval is always used; Tavily joins only when a query appears time-sensitive and `TAVILY_API_KEY` is configured.
 
-Set `LEXIBOT_MODEL_NAME` to a compatible Hugging Face generation model. Without it, LexiBot still retrieves passages and reports that generation is unavailable.
+## Quick start
 
-## Training
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python scripts/ingest.py data/raw/constitution_of_india.pdf
+python -m app.gradio_app
+```
 
-IL-TUR preparation and a focused QLoRA starter script live in `training/`. Configure a Google Cloud project to enable optional Vertex AI experiment tracking; local development does not require cloud credentials.
+Then open the Gradio URL and ask, for example, `What does Article 21 protect?`.
 
-## Layout
+To index all four curated PDFs:
 
-- `app/retrieval`: ingestion, vector stores, retrieval, and reranking
-- `app/llm`: prompts and generation adapters
-- `app/agents`: the LangGraph workflow
-- `training`: IL-TUR and QLoRA helpers
-- `scripts`: ingestion, search, and evaluation commands
+```bash
+python -c "from app.retrieval.service import ingest_directory; print(ingest_directory('data/raw'))"
+```
 
-LexiBot is a portfolio project, not legal advice. Always verify legal claims against primary sources.
+## Data
+
+`data/raw/` contains four PDFs sourced from the official [India Code Constitution PDF](https://www.indiacode.nic.in/bitstream/123456789/19632/1/the_constitution_of_india.pdf): the complete text plus focused Preamble, Fundamental Rights, and Directive Principles excerpts. Source metadata is in `data/sources.json`.
+
+## Evaluation and benchmarks
+
+```bash
+python scripts/evaluate.py
+python scripts/benchmark.py
+```
+
+The evaluation reports citation-retrieval accuracy and MRR on `data/evaluation/constitution_qa.json`. The benchmark compares a direct retrieve-and-generate baseline with the LangGraph workflow. Run these commands and retain their output before making numerical resume claims such as an 18% citation improvement or 40% latency reduction.
+
+## QLoRA fine-tuning and Vertex AI
+
+Run this on a CUDA runtime after checking the task configuration and column names on [IL-TUR](https://huggingface.co/datasets/Exploration-Lab/IL-TUR):
+
+```bash
+python -m training.train_qlora \
+  --config <IL-TUR_TASK> \
+  --text-column <INPUT_COLUMN> \
+  --target-column <TARGET_COLUMN>
+```
+
+Set `VERTEX_PROJECT` to log the run to Vertex AI Experiments; without it, the same script trains locally. The script performs 4-bit QLoRA, trains a LoRA adapter, saves it under `models/`, and records final training loss when Vertex tracking is enabled.
+
+## Colab
+
+Open [`notebooks/lexibot_colab.ipynb`](notebooks/lexibot_colab.ipynb) in Google Colab, choose a GPU runtime if you plan to run QLoRA, and execute the cells in order. The notebook clones this repository, installs requirements, indexes the bundled PDFs, and launches Gradio for live testing.
+
+## Project layout
+
+- `app/agents/`: LangGraph StateGraph and tools
+- `app/retrieval/`: PDF ingestion, embeddings, ChromaDB, reranking, citations
+- `app/llm/`: grounded generation prompt and model loader
+- `training/`: IL-TUR QLoRA and optional Vertex AI tracking
+- `scripts/`: ingestion, evaluation, and benchmark commands
+- `data/`: curated source PDFs and evaluation questions

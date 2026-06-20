@@ -1,0 +1,12 @@
+{
+  "source": "https://www.indiacode.nic.in/bitstream/123456789/19632/1/the_constitution_of_india.pdf",
+  "title": "The Constitution of India",
+  "publisher": "India Code, Government of India",
+  "files": [
+    "constitution_of_india.pdf",
+    "constitution_preamble.pdf",
+    "constitution_fundamental_rights.pdf",
+    "constitution_directive_principles.pdf"
+  ],
+  "note": "The three focused PDFs are excerpts created from the official full Constitution PDF for quick local RAG experiments."
+}

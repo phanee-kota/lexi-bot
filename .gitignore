@@ -2,10 +2,8 @@
 __pycache__/
 *.py[cod]
 .env
-data/raw/
-data/processed/
 data/chroma/
 data/faiss/
 models/
 vertex-experiments/
-
+.ipynb_checkpoints/

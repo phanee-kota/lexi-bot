@@ -1,6 +1,7 @@
-model_name: mistralai/Mistral-7B-Instruct-v0.3
-output_dir: models/lexibot-qlora
-learning_rate: 0.0002
-epochs: 2
-batch_size: 1
-max_length: 1024
+model_name: unsloth/Meta-Llama-3.1-8B-bnb-4bit
+hub_model: phanee-kota/lexibot-llama-3.1-8b-constitution
+output_dir: outputs/lexibot-lora
+max_seq_length: 2048
+batch_size: 2
+gradient_accumulation: 4
+max_steps: 60

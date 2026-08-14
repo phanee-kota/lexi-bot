@@ -7,3 +7,5 @@ data/faiss/
 models/
 vertex-experiments/
 .ipynb_checkpoints/
+notebooks/Llama3_1_(8B)_FineTune.ipynb
+Llama3_1_(8B)_FineTune.ipynb

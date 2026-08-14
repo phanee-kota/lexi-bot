@@ -69,9 +69,11 @@ python -m training.train_qlora \
 
 Set `VERTEX_PROJECT` to log the run to Vertex AI Experiments; without it, the same script trains locally. The script performs 4-bit QLoRA, trains a LoRA adapter, saves it under `models/`, and records final training loss when Vertex tracking is enabled.
 
-## Colab
+## Notebooks
 
-Open [`notebooks/lexibot_colab.ipynb`](notebooks/lexibot_colab.ipynb) in Google Colab, choose a GPU runtime if you plan to run QLoRA, and execute the cells in order. The notebook clones this repository, installs requirements, indexes the bundled PDFs, and launches Gradio for live testing.
+Interactive notebooks for Google Colab:
+- [`notebooks/lexibot_llama_finetune.ipynb`](notebooks/lexibot_llama_finetune.ipynb): Fine-tune Llama 3.1 8B on Constitution QA with Unsloth QLoRA and push the adapter to Hugging Face (`phanee-kota/lexibot-llama-3.1-8b-constitution`).
+- [`notebooks/lexibot_rag_inference.ipynb`](notebooks/lexibot_rag_inference.ipynb): Run the agentic RAG pipeline and launch the Gradio demo with the fine-tuned Constitution model.
 
 ## Project layout
 
